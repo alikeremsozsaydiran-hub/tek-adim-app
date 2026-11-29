@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <!-- Viewport ayarı mobil, tablet ve masaüstü ekranlarda akıcı uyum sağlar -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -67,22 +66,14 @@
         const faviconEl = document.getElementById('dynamic-favicon');
         if (touchIconEl) touchIconEl.setAttribute('href', pngDataUrl);
         if (faviconEl) faviconEl.setAttribute('href', pngDataUrl);
-      } catch (err) {
-        // Canvas erişimi engellenirse varsayılan görünümle devam et
-      }
+      } catch (err) {}
     })();
   </script>
-
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Inter yazı tipi -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
   <script>
-    // Tailwind tema yapılandırması ve koyu/açık mod desteği
     tailwind.config = {
       darkMode: 'class',
       theme: {
@@ -100,7 +91,6 @@
       }
     };
   </script>
-
   <style>
     .tabular-nums { font-variant-numeric: tabular-nums; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -541,4 +531,467 @@
       if (loadDuration) {
         state.targetSeconds = task.durationSec;
         state.remainingSeconds = task.durationSec;
-        state.elapsedSeconds
+        state.elapsedSeconds = 0;
+        syncTimeInputsFromSeconds(task.durationSec);
+      }
+      saveState();
+      renderAll();
+      showToast(`"${task.title}" seçildi.`);
+    }
+
+    function startTimer() {
+      if (state.mode === 'countdown' && state.remainingSeconds <= 0) {
+        if (state.targetSeconds > 0) {
+          state.remainingSeconds = state.targetSeconds;
+        } else {
+          showToast('Lütfen önce 0 saniyeden büyük bir süre ayarlayın.', 'warning');
+          return;
+        }
+      }
+      if (intervalId) clearInterval(intervalId);
+      state.isRunning = true;
+      intervalId = setInterval(() => {
+        if (state.mode === 'countdown') {
+          if (state.remainingSeconds > 1) {
+            state.remainingSeconds -= 1;
+            state.elapsedSeconds += 1;
+            renderTimer();
+          } else {
+            state.remainingSeconds = 0;
+            state.elapsedSeconds = state.targetSeconds;
+            pauseTimer();
+            renderTimer();
+            saveState();
+            playCompletionChime();
+            const active = getActiveTask();
+            showToast(`Süre doldu! "${active ? active.title : 'Adım'}" tamamlanmaya hazır.`, 'success');
+          }
+        } else {
+          state.elapsedSeconds += 1;
+          if (state.targetSeconds > 0 && state.remainingSeconds > 0) {
+            state.remainingSeconds = Math.max(0, state.remainingSeconds - 1);
+          }
+          renderTimer();
+        }
+      }, 1000);
+      saveState();
+      renderTimer();
+    }
+
+    function pauseTimer() {
+      state.isRunning = false;
+      if (intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
+      saveState();
+      renderTimer();
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      state.remainingSeconds = state.targetSeconds;
+      state.elapsedSeconds = 0;
+      saveState();
+      renderTimer();
+      showToast('Zamanlayıcı başlangıç süresine sıfırlandı.');
+    }
+
+    function completeActiveStep() {
+      const active = getActiveTask();
+      if (!active) return;
+      pauseTimer();
+      active.completed = true;
+      const nextTask = state.tasks.find(t => !t.completed && t.id !== active.id);
+      if (nextTask) {
+        state.activeTaskId = nextTask.id;
+        state.targetSeconds = nextTask.durationSec;
+        state.remainingSeconds = nextTask.durationSec;
+        state.elapsedSeconds = 0;
+        syncTimeInputsFromSeconds(nextTask.durationSec);
+        showToast(`"${active.title}" tamamlandı! Sıradaki: ${nextTask.title}`, 'success');
+      } else {
+        showToast(`"${active.title}" tamamlandı! Günün tüm adımları bitti.`, 'success');
+      }
+      saveState();
+      renderAll();
+    }
+
+    function renderTimer() {
+      const active = getActiveTask();
+      if (active) {
+        els.activeTaskTitle.textContent = active.title;
+        els.activeTaskSlot.textContent = formatTaskTimeRange(active);
+      } else {
+        els.activeTaskTitle.textContent = 'Serbest Zamanlayıcı';
+        els.activeTaskSlot.textContent = 'Planlanmamış';
+      }
+
+      if (state.mode === 'countdown') {
+        els.modeCountdown.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold transition bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm';
+        els.modeStopwatch.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+      } else {
+        els.modeStopwatch.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold transition bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm';
+        els.modeCountdown.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+      }
+
+      els.soundStatusDot.className = `w-2 h-2 rounded-full ${state.soundEnabled ? 'bg-emerald-500' : 'bg-slate-400'}`;
+      els.soundStatusLabel.textContent = state.soundEnabled ? 'Ses Açık' : 'Ses Kapalı';
+
+      const displaySec = state.mode === 'countdown' ? state.remainingSeconds : state.elapsedSeconds;
+      els.timerDisplay.textContent = formatClock(displaySec);
+
+      const statusPrefix = state.isRunning ? (state.mode === 'countdown' ? 'Odaklanılıyor' : 'Kronometre Çalışıyor') : 'Hazır';
+      const targetText = state.targetSeconds > 0 ? `Hedef ${formatDurationTurkish(state.targetSeconds)}` : 'Serbest Süre';
+      els.timerSubstatus.textContent = `${statusPrefix} • ${targetText}`;
+
+      let ratio = 1;
+      if (state.targetSeconds > 0) {
+        if (state.mode === 'countdown') {
+          ratio = Math.max(0, Math.min(1, state.remainingSeconds / state.targetSeconds));
+        } else {
+          ratio = Math.max(0, Math.min(1, (state.elapsedSeconds % state.targetSeconds) / state.targetSeconds));
+          if (state.elapsedSeconds >= state.targetSeconds && state.elapsedSeconds % state.targetSeconds === 0) ratio = 1;
+        }
+      }
+      els.progressRing.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - ratio));
+
+      if (state.isRunning) {
+        els.timerGlow.classList.remove('hidden');
+        els.iconPlay.classList.add('hidden');
+        els.iconPause.classList.remove('hidden');
+        els.labelStartPause.textContent = 'Duraklat';
+      } else {
+        els.timerGlow.classList.add('hidden');
+        els.iconPlay.classList.remove('hidden');
+        els.iconPause.classList.add('hidden');
+        els.labelStartPause.textContent = state.elapsedSeconds > 0 ? 'Devam Et' : 'Başlat';
+      }
+    }
+
+    function syncFormFromTimeInputs() {
+      const startVal = els.taskStartTime.value || '09:00';
+      const endVal = els.taskEndTime.value || '09:45';
+      const diffSec = computeSecondsBetweenTimes(startVal, endVal);
+      els.taskDurationMin.value = Math.floor(diffSec / 60);
+      els.taskDurationSec.value = diffSec % 60;
+      els.previewTimeRange.textContent = `${startVal} - ${endVal}`;
+    }
+
+    function syncFormFromDurationInputs() {
+      const startVal = els.taskStartTime.value || '09:00';
+      const mins = Math.max(0, parseInt(els.taskDurationMin.value, 10) || 0);
+      const secs = Math.max(0, Math.min(59, parseInt(els.taskDurationSec.value, 10) || 0));
+      const computedEnd = computeEndTimeFromDuration(startVal, mins * 60 + secs);
+      els.taskEndTime.value = computedEnd;
+      els.previewTimeRange.textContent = `${startVal} - ${computedEnd}`;
+    }
+
+    function setEditingTask(taskId) {
+      if (!taskId) {
+        state.editingTaskId = null;
+        els.formHeading.textContent = 'Yeni Yapılacak Adım Ekle';
+        els.submitTaskLabel.textContent = 'Listeye Ekle';
+        els.btnCancelEdit.classList.add('hidden');
+        els.taskForm.reset();
+        const lastTask = state.tasks[state.tasks.length - 1];
+        const nextStart = lastTask ? (lastTask.endTime || computeEndTimeFromDuration(lastTask.startTime, lastTask.durationSec)) : '09:00';
+        const nextEnd = computeEndTimeFromDuration(nextStart, 30 * 60);
+        els.taskStartTime.value = nextStart;
+        els.taskEndTime.value = nextEnd;
+        syncFormFromTimeInputs();
+        return;
+      }
+
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      state.editingTaskId = task.id;
+      els.formHeading.textContent = 'Adımı ve Saat Aralığını Düzenle';
+      els.submitTaskLabel.textContent = 'Değişiklikleri Kaydet';
+      els.btnCancelEdit.classList.remove('hidden');
+      els.taskTitle.value = task.title;
+      els.taskStartTime.value = task.startTime || '09:00';
+      els.taskEndTime.value = task.endTime || computeEndTimeFromDuration(task.startTime, task.durationSec);
+      els.taskDurationMin.value = Math.floor(task.durationSec / 60);
+      els.taskDurationSec.value = task.durationSec % 60;
+      els.previewTimeRange.textContent = `${els.taskStartTime.value} - ${els.taskEndTime.value}`;
+      els.taskTitle.focus();
+    }
+
+    function renderTasks() {
+      const completedCount = state.tasks.filter(t => t.completed).length;
+      const totalCount = state.tasks.length;
+      els.headerProgressText.textContent = `${completedCount} / ${totalCount} adım tamamlandı`;
+      els.taskCountBadge.textContent = `${totalCount} Adım (Sınırsız)`;
+
+      if (totalCount === 0) {
+        els.taskList.innerHTML = `<div class="text-center py-10 px-4 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700"><p class="text-sm font-semibold text-slate-700 dark:text-slate-300">Henüz planlanmış adım yok</p><p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Yukarıdaki formdan sınırsız sayıda adım ve saat aralığı ekleyebilirsiniz.</p></div>`;
+        return;
+      }
+
+      els.taskList.innerHTML = state.tasks.map((task, index) => {
+        const isActive = task.id === state.activeTaskId;
+        return `
+          <div data-task-id="${task.id}" class="group rounded-2xl border p-3.5 sm:p-4 transition ${isActive ? 'bg-gradient-to-r from-emerald-50/80 via-white to-indigo-50/70 dark:from-emerald-950/30 dark:via-slate-900 dark:to-indigo-950/30 border-emerald-500/50 dark:border-emerald-400/40 shadow-sm' : 'bg-slate-50/70 dark:bg-slate-800/50 border-slate-200/80 dark:border-slate-700/70 hover:border-slate-300 dark:hover:border-slate-600'}">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-start sm:items-center gap-3 min-w-0">
+                <button type="button" data-action="toggle-complete" data-id="${task.id}" aria-label="Tamamlanma durumunu değiştir" class="mt-0.5 sm:mt-0 w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition ${task.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600 hover:border-emerald-500'}">
+                  ${task.completed ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" /></svg>' : ''}
+                </button>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 tabular-nums">#${index + 1}</span>
+                    <button type="button" data-action="select" data-id="${task.id}" class="text-left text-sm sm:text-base font-bold truncate transition ${task.completed ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400'}">${escapeHtml(task.title)}</button>
+                    ${isActive ? '<span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">Aktif</span>' : ''}
+                  </div>
+                  <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                    <span class="inline-flex items-center gap-1 font-medium text-indigo-600 dark:text-indigo-400">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                      ${formatTaskTimeRange(task)}
+                    </span>
+                    <span>•</span>
+                    <span>Süre: <strong class="text-slate-700 dark:text-slate-200">${formatDurationTurkish(task.durationSec)}</strong></span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center justify-end gap-1.5 shrink-0">
+                <button type="button" data-action="select" data-id="${task.id}" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${isActive ? 'bg-emerald-600 text-white' : 'bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700'}">${isActive ? 'Odakta' : 'Odaklan'}</button>
+                <button type="button" data-action="move-up" data-id="${task.id}" title="Yukarı taşı" ${index === 0 ? 'disabled' : ''} class="p-2 rounded-xl text-slate-500 hover:text-slate-800 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-700/70 disabled:opacity-30 transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" /></svg></button>
+                <button type="button" data-action="move-down" data-id="${task.id}" title="Aşağı taşı" ${index === totalCount - 1 ? 'disabled' : ''} class="p-2 rounded-xl text-slate-500 hover:text-slate-800 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-700/70 disabled:opacity-30 transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg></button>
+                <button type="button" data-action="edit" data-id="${task.id}" title="Düzenle" class="p-2 rounded-xl text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg></button>
+                <button type="button" data-action="delete" data-id="${task.id}" title="Sil" class="p-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg></button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function applyTheme() {
+      els.html.classList.toggle('dark', Boolean(state.darkMode));
+    }
+
+    function renderAll() {
+      applyTheme();
+      renderTimer();
+      renderTasks();
+    }
+
+    function bindEvents() {
+      els.btnThemeToggle.addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        applyTheme();
+        saveState();
+      });
+
+      els.btnSoundToggle.addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        saveState();
+        renderTimer();
+        showToast(state.soundEnabled ? 'Bitiş sesi açıldı.' : 'Bitiş sesi kapatıldı.');
+      });
+
+      els.btnResetDemo.addEventListener('click', () => {
+        pauseTimer();
+        state.tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+        state.activeTaskId = state.tasks[0].id;
+        state.targetSeconds = state.tasks[0].durationSec;
+        state.remainingSeconds = state.tasks[0].durationSec;
+        state.elapsedSeconds = 0;
+        setEditingTask(null);
+        syncTimeInputsFromSeconds(state.targetSeconds);
+        saveState();
+        renderAll();
+        showToast('Varsayılan 4 adım ve zaman planı yüklendi.', 'success');
+      });
+
+      els.modeCountdown.addEventListener('click', () => {
+        if (state.mode === 'countdown') return;
+        pauseTimer();
+        state.mode = 'countdown';
+        saveState();
+        renderTimer();
+      });
+
+      els.modeStopwatch.addEventListener('click', () => {
+        if (state.mode === 'stopwatch') return;
+        pauseTimer();
+        state.mode = 'stopwatch';
+        saveState();
+        renderTimer();
+      });
+
+      document.querySelectorAll('.step-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const unit = btn.getAttribute('data-step-unit');
+          const delta = parseInt(btn.getAttribute('data-step-dir'), 10) || 0;
+          if (unit === 'hours') {
+            els.inputHours.value = Math.max(0, Math.min(23, (parseInt(els.inputHours.value, 10) || 0) + delta));
+          } else if (unit === 'minutes') {
+            els.inputMinutes.value = Math.max(0, Math.min(59, (parseInt(els.inputMinutes.value, 10) || 0) + delta));
+          } else if (unit === 'seconds') {
+            els.inputSeconds.value = Math.max(0, Math.min(59, (parseInt(els.inputSeconds.value, 10) || 0) + delta));
+          }
+          const total = readSecondsFromInputs();
+          pauseTimer();
+          state.targetSeconds = total;
+          state.remainingSeconds = total;
+          state.elapsedSeconds = 0;
+          saveState();
+          renderTimer();
+        });
+      });
+
+      els.btnApplyCustomTime.addEventListener('click', () => {
+        const total = readSecondsFromInputs();
+        pauseTimer();
+        state.targetSeconds = total;
+        state.remainingSeconds = total;
+        state.elapsedSeconds = 0;
+        saveState();
+        renderTimer();
+        showToast(`Süre ${formatDurationTurkish(total)} olarak ayarlandı.`);
+      });
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mins = parseInt(btn.getAttribute('data-preset'), 10) || 0;
+          const total = mins * 60;
+          pauseTimer();
+          state.targetSeconds = total;
+          state.remainingSeconds = total;
+          state.elapsedSeconds = 0;
+          syncTimeInputsFromSeconds(total);
+          saveState();
+          renderTimer();
+          showToast(`Hızlı süre: ${mins} dakika ayarlandı.`);
+        });
+      });
+
+      els.btnStartPause.addEventListener('click', () => state.isRunning ? pauseTimer() : startTimer());
+      els.btnResetTimer.addEventListener('click', resetTimer);
+      els.btnCompleteStep.addEventListener('click', completeActiveStep);
+
+      ['input', 'change'].forEach(evt => {
+        els.taskStartTime.addEventListener(evt, syncFormFromTimeInputs);
+        els.taskEndTime.addEventListener(evt, syncFormFromTimeInputs);
+        els.taskDurationMin.addEventListener(evt, syncFormFromDurationInputs);
+        els.taskDurationSec.addEventListener(evt, syncFormFromDurationInputs);
+      });
+
+      els.btnCancelEdit.addEventListener('click', () => setEditingTask(null));
+
+      els.taskForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = els.taskTitle.value.trim();
+        if (!title) {
+          showToast('Lütfen yapılacak adım için bir başlık girin.', 'warning');
+          return;
+        }
+        const startTime = els.taskStartTime.value || '09:00';
+        const endTime = els.taskEndTime.value || computeEndTimeFromDuration(startTime, 30 * 60);
+        const mins = Math.max(0, Math.min(1440, parseInt(els.taskDurationMin.value, 10) || 0));
+        const secs = Math.max(0, Math.min(59, parseInt(els.taskDurationSec.value, 10) || 0));
+        const durationSec = mins * 60 + secs;
+        if (durationSec <= 0) {
+          showToast('Adım süresi en az 1 saniye olmalıdır.', 'warning');
+          return;
+        }
+
+        if (state.editingTaskId) {
+          const target = state.tasks.find(t => t.id === state.editingTaskId);
+          if (target) {
+            target.title = title;
+            target.startTime = startTime;
+            target.endTime = endTime;
+            target.durationSec = durationSec;
+            if (target.id === state.activeTaskId && !state.isRunning) {
+              state.targetSeconds = durationSec;
+              state.remainingSeconds = durationSec;
+              state.elapsedSeconds = 0;
+              syncTimeInputsFromSeconds(durationSec);
+            }
+            showToast(`"${title}" güncellendi.`, 'success');
+          }
+          setEditingTask(null);
+        } else {
+          const newTask = {
+            id: `step-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            title,
+            startTime,
+            endTime,
+            durationSec,
+            completed: false
+          };
+          state.tasks.push(newTask);
+          if (!state.activeTaskId) state.activeTaskId = newTask.id;
+          showToast(`"${title}" plana eklendi (${startTime} - ${endTime}).`, 'success');
+          setEditingTask(null);
+        }
+        saveState();
+        renderAll();
+      });
+
+      els.taskList.addEventListener('click', (e) => {
+        const actionBtn = e.target.closest('[data-action]');
+        if (!actionBtn) return;
+        const action = actionBtn.getAttribute('data-action');
+        const id = actionBtn.getAttribute('data-id');
+        const idx = state.tasks.findIndex(t => t.id === id);
+        if (idx === -1) return;
+
+        if (action === 'select') {
+          selectTask(id, true);
+        } else if (action === 'toggle-complete') {
+          state.tasks[idx].completed = !state.tasks[idx].completed;
+          saveState();
+          renderTasks();
+        } else if (action === 'edit') {
+          setEditingTask(id);
+        } else if (action === 'delete') {
+          const removed = state.tasks[idx];
+          state.tasks.splice(idx, 1);
+          if (state.editingTaskId === id) setEditingTask(null);
+          if (state.activeTaskId === id) {
+            pauseTimer();
+            const fallback = state.tasks[0] || null;
+            state.activeTaskId = fallback ? fallback.id : null;
+            if (fallback) {
+              state.targetSeconds = fallback.durationSec;
+              state.remainingSeconds = fallback.durationSec;
+              state.elapsedSeconds = 0;
+              syncTimeInputsFromSeconds(fallback.durationSec);
+            }
+          }
+          saveState();
+          renderAll();
+          showToast(`"${removed.title}" silindi.`);
+        } else if (action === 'move-up' && idx > 0) {
+          [state.tasks[idx - 1], state.tasks[idx]] = [state.tasks[idx], state.tasks[idx - 1]];
+          saveState();
+          renderTasks();
+        } else if (action === 'move-down' && idx < state.tasks.length - 1) {
+          [state.tasks[idx + 1], state.tasks[idx]] = [state.tasks[idx], state.tasks[idx + 1]];
+          saveState();
+          renderTasks();
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      if (!state.tasks.some(t => t.id === state.activeTaskId) && state.tasks.length > 0) {
+        state.activeTaskId = state.tasks[0].id;
+      }
+      syncTimeInputsFromSeconds(state.targetSeconds);
+      setEditingTask(null);
+      bindEvents();
+      renderAll();
+    });
+  </script>
+</body>
+</html>

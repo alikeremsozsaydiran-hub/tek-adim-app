@@ -1,17 +1,19 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+  <!-- Viewport ayarı mobil, tablet ve masaüstü ekranlarda akıcı uyum sağlar -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Tek Adım" />
   <meta name="theme-color" content="#10b981" />
-  <link id="dynamic-favicon" rel="icon" type="image/png" href="" />
+  <link id="dynamic-favicon" rel="icon" type="image/png" sizes="180x180" href="" />
   <link id="dynamic-apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="" />
   <title>Tek Adım</title>
   <script>
-    (function generateTekAdimPngIcons() {
+    // iPadOS / iOS ana ekran simgesi (apple-touch-icon) için gerçek PNG ikon oluşturur
+    (function applyTekAdimPngIcon() {
       try {
         const size = 180;
         const canvas = document.createElement('canvas');
@@ -20,13 +22,16 @@
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
+        // Koyu lacivert zemin
         ctx.fillStyle = '#0f172a';
         ctx.fillRect(0, 0, size, size);
 
+        // Zümrüt - İndigo gradyanı
         const grad = ctx.createLinearGradient(24, 24, 156, 156);
         grad.addColorStop(0, '#10b981');
         grad.addColorStop(1, '#4f46e5');
 
+        // Dış odak / kronometre halkası
         ctx.save();
         ctx.strokeStyle = grad;
         ctx.lineWidth = 12;
@@ -37,6 +42,7 @@
         ctx.stroke();
         ctx.restore();
 
+        // Yukarı çıkan geometrik "Tek Adım" basamak formu
         ctx.strokeStyle = '#38bdf8';
         ctx.lineWidth = 13;
         ctx.lineCap = 'round';
@@ -50,6 +56,7 @@
         ctx.lineTo(130, 66);
         ctx.stroke();
 
+        // Zirvedeki odak noktası
         ctx.fillStyle = '#10b981';
         ctx.beginPath();
         ctx.arc(130, 66, 10, 0, Math.PI * 2);
@@ -58,16 +65,24 @@
         const pngDataUrl = canvas.toDataURL('image/png');
         const touchIconEl = document.getElementById('dynamic-apple-touch-icon');
         const faviconEl = document.getElementById('dynamic-favicon');
-        if (touchIconEl) touchIconEl.href = pngDataUrl;
-        if (faviconEl) faviconEl.href = pngDataUrl;
-      } catch (err) {}
+        if (touchIconEl) touchIconEl.setAttribute('href', pngDataUrl);
+        if (faviconEl) faviconEl.setAttribute('href', pngDataUrl);
+      } catch (err) {
+        // Canvas erişimi engellenirse varsayılan görünümle devam et
+      }
     })();
   </script>
+
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Inter yazı tipi -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
   <script>
+    // Tailwind tema yapılandırması ve koyu/açık mod desteği
     tailwind.config = {
       darkMode: 'class',
       theme: {
@@ -85,6 +100,7 @@
       }
     };
   </script>
+
   <style>
     .tabular-nums { font-variant-numeric: tabular-nums; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -100,4 +116,429 @@
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased selection:bg-emerald-500/20 selection:text-emerald-700 dark:selection:text-emerald-300">
   <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md">
-    <div class="max-w-7
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="relative flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500/15 to-indigo-500/15 dark:from-emerald-400/20 dark:to-indigo-400/20 border border-emerald-500/30 dark:border-indigo-400/30 shrink-0 shadow-sm">
+          <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="18" cy="18" r="14.5" stroke="url(#tekAdimGrad)" stroke-width="2.4" stroke-dasharray="74 17" stroke-linecap="round" />
+            <path d="M10.5 23.5H15.5V18.5H20.5V13.5H25.5" stroke="url(#tekAdimGrad)" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="25.5" cy="13.5" r="2.2" fill="#10b981" />
+            <defs>
+              <linearGradient id="tekAdimGrad" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#10b981" />
+                <stop offset="100%" stop-color="#4f46e5" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 dark:from-emerald-400 dark:via-teal-300 dark:to-indigo-400 bg-clip-text text-transparent truncate">
+              Tek Adım
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate hidden sm:block">
+            Kronometre zamanlayıcı ve sınırsız günlük adım planlayıcı
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 text-xs font-medium text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/70">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="header-progress-text">0 / 4 adım tamamlandı</span>
+        </div>
+        <button id="btn-reset-demo" type="button" title="Varsayılan adımlara dön" class="p-2.5 sm:px-3 sm:py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700/80 border border-slate-200/80 dark:border-slate-700/80 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span class="hidden sm:inline">Varsayılan</span>
+        </button>
+        <button id="btn-theme-toggle" type="button" aria-label="Tema değiştir" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700/80 border border-slate-200/80 dark:border-slate-700/80 transition">
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+      <section class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800/90 shadow-sm p-5 sm:p-7">
+        <div class="flex items-center justify-between gap-2 mb-5">
+          <div class="inline-flex p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70">
+            <button id="mode-countdown" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm">Geri Sayım</button>
+            <button id="mode-stopwatch" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Kronometre</button>
+          </div>
+          <button id="btn-sound-toggle" type="button" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition flex items-center gap-1.5">
+            <span id="sound-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="sound-status-label">Ses Açık</span>
+          </button>
+        </div>
+
+        <div class="mb-5 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+          <div class="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <span class="font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Aktif Adım</span>
+            <span id="active-task-slot" class="font-medium tabular-nums">09:00 - 09:45</span>
+          </div>
+          <p id="active-task-title" class="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 truncate">Sabah Okuma & Gün Planı</p>
+        </div>
+
+        <div class="relative flex items-center justify-center my-4">
+          <div id="timer-glow" class="hidden absolute w-52 h-52 sm:w-60 sm:h-60 rounded-full bg-gradient-to-tr from-emerald-400/20 to-indigo-500/20 pulse-ring pointer-events-none"></div>
+          <div class="relative w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 220 220">
+              <circle cx="110" cy="110" r="96" fill="none" stroke="currentColor" stroke-width="10" class="text-slate-100 dark:text-slate-800" />
+              <circle id="progress-ring" cx="110" cy="110" r="96" fill="none" stroke="url(#timerRingGrad)" stroke-width="10" stroke-linecap="round" stroke-dasharray="603.185" stroke-dashoffset="0" class="transition-[stroke-dashoffset] duration-300 ease-linear" />
+              <defs>
+                <linearGradient id="timerRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#10b981" />
+                  <stop offset="100%" stop-color="#4f46e5" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+              <span id="timer-display" class="text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-white">45:00</span>
+              <span id="timer-substatus" class="mt-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">Hazır • Hedef 45 dk</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">Süreyi Ayarla (Saat : Dakika : Saniye)</span>
+            <button id="btn-apply-custom-time" type="button" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Süreyi Uygula</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-2 text-center">
+              <label for="input-hours" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Saat</label>
+              <div class="flex items-center justify-between gap-1">
+                <button type="button" data-step-unit="hours" data-step-dir="-1" class="step-btn w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-bold flex items-center justify-center">-</button>
+                <input id="input-hours" type="number" min="0" max="23" value="0" class="w-10 text-center bg-transparent text-sm font-bold tabular-nums focus:outline-none" />
+                <button type="button" data-step-unit="hours" data-step-dir="1" class="step-btn w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-bold flex items-center justify-center">+</button>
+              </div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-2 text-center">
+              <label for="input-minutes" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Dakika</label>
+              <div class="flex items-center justify-between gap-1">
+                <button type="button" data-step-unit="minutes" data-step-dir="-1" class="step-btn w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-bold flex items-center justify-center">-</button>
+                <input id="input-minutes" type="number" min="0" max="59" value="45" class="w-10 text-center bg-transparent text-sm font-bold tabular-nums focus:outline-none" />
+                <button type="button" data-step-unit="minutes" data-step-dir="1" class="step-btn w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-bold flex items-center justify-center">+</button>
+              </div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-2 text-center">
+              <label for="input-seconds" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Saniye</label>
+              <div class="flex items-center justify-between gap-1">
+                <button type="button" data-step-unit="seconds" data-step-dir="-5" class="step-btn w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-bold flex items-center justify-center">-</button>
+                <input id="input-seconds" type="number" min="0" max="59" value="0" class="w-10 text-center bg-transparent text-sm font-bold tabular-nums focus:outline-none" />
+                <button type="button" data-step-unit="seconds" data-step-dir="5" class="step-btn w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-bold flex items-center justify-center">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-1.5">
+            <button type="button" data-preset="5" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">5 dk</button>
+            <button type="button" data-preset="15" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">15 dk</button>
+            <button type="button" data-preset="25" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">25 dk</button>
+            <button type="button" data-preset="45" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">45 dk</button>
+            <button type="button" data-preset="60" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">1 sa</button>
+          </div>
+        </div>
+
+        <div class="mt-5 grid grid-cols-3 gap-2.5">
+          <button id="btn-start-pause" type="button" class="col-span-2 py-3.5 px-5 rounded-2xl font-bold text-sm sm:text-base text-white bg-gradient-to-r from-emerald-500 to-indigo-600 hover:from-emerald-600 hover:to-indigo-700 shadow-md shadow-indigo-500/20 active:scale-[0.99] transition flex items-center justify-center gap-2">
+            <svg id="icon-play" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+            <svg id="icon-pause" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z" /></svg>
+            <span id="label-start-pause">Başlat</span>
+          </button>
+          <button id="btn-reset-timer" type="button" class="py-3.5 px-4 rounded-2xl font-semibold text-sm text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 transition flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+            <span>Sıfırla</span>
+          </button>
+        </div>
+
+        <button id="btn-complete-step" type="button" class="mt-2.5 w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 hover:bg-emerald-100/80 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/50 border border-emerald-200/80 dark:border-emerald-800/70 transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7" /></svg>
+          <span>Bu Adımı Tamamla ve Sıradakine Geç</span>
+        </button>
+      </section>
+
+      <section class="lg:col-span-7 flex flex-col gap-6">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800/90 shadow-sm p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 id="form-heading" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Yeni Yapılacak Adım Ekle</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Adımı, süresini ve hangi saat aralığında yapılacağını belirleyin.</p>
+            </div>
+            <button id="btn-cancel-edit" type="button" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline">Düzenlemeyi İptal Et</button>
+          </div>
+
+          <form id="task-form" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+              <div class="sm:col-span-6">
+                <label for="task-title" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Görev / Adım Adı</label>
+                <input id="task-title" type="text" required placeholder="Örn: Proje Sunumunu Hazırla" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition" />
+              </div>
+              <div class="sm:col-span-3">
+                <label for="task-start-time" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Başlangıç Saati</label>
+                <input id="task-start-time" type="time" required value="09:00" class="w-full px-3 py-2.5 rounded-xl text-sm tabular-nums bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition" />
+              </div>
+              <div class="sm:col-span-3">
+                <label for="task-end-time" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Bitiş Saati</label>
+                <input id="task-end-time" type="time" required value="09:45" class="w-full px-3 py-2.5 rounded-xl text-sm tabular-nums bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition" />
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+              <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+                <span class="inline-flex items-center gap-1.5">
+                  <svg class="w-4 h-4 text-indigo-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                  <span>Aralık: <strong id="preview-time-range" class="text-slate-800 dark:text-slate-200 tabular-nums">09:00 - 09:45</strong></span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span>Süre (Dk / Sn):</span>
+                  <input id="task-duration-min" type="number" min="0" max="1440" value="45" aria-label="Dakika" class="w-14 px-2 py-1 rounded-lg text-xs text-center tabular-nums bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/40" />
+                  <span>:</span>
+                  <input id="task-duration-sec" type="number" min="0" max="59" value="0" aria-label="Saniye" class="w-12 px-2 py-1 rounded-lg text-xs text-center tabular-nums bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/40" />
+                </span>
+              </div>
+
+              <button id="btn-submit-task" type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] transition shadow-sm flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4" /></svg>
+                <span id="submit-task-label">Listeye Ekle</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800/90 shadow-sm p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Günlük Adım ve Saat Planı</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">İstediğiniz kadar adım ekleyebilir, saat aralıklarını düzenleyip "Odaklan" ile zamanlayıcıya aktarabilirsiniz.</p>
+            </div>
+            <span id="task-count-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 tabular-nums">4 Adım (Sınırsız)</span>
+          </div>
+          <div id="task-list" class="space-y-3"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'tek_adim_state_v1';
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 96;
+
+    const DEFAULT_TASKS = [
+      { id: 'step-1', title: 'Sabah Okuma & Gün Planı', startTime: '09:00', endTime: '09:45', durationSec: 45 * 60, completed: false },
+      { id: 'step-2', title: 'Derin Odak Çalışması', startTime: '10:00', endTime: '10:30', durationSec: 30 * 60, completed: false },
+      { id: 'step-3', title: 'Proje Geliştirme & Tasarım', startTime: '11:00', endTime: '12:00', durationSec: 60 * 60, completed: false },
+      { id: 'step-4', title: 'Öğleden Sonra Değerlendirme', startTime: '14:00', endTime: '14:45', durationSec: 45 * 60, completed: false }
+    ];
+
+    let state = {
+      tasks: JSON.parse(JSON.stringify(DEFAULT_TASKS)),
+      activeTaskId: 'step-1',
+      mode: 'countdown',
+      isRunning: false,
+      targetSeconds: 45 * 60,
+      remainingSeconds: 45 * 60,
+      elapsedSeconds: 0,
+      soundEnabled: true,
+      editingTaskId: null,
+      darkMode: false
+    };
+
+    let intervalId = null;
+    let audioCtx = null;
+
+    const els = {
+      html: document.documentElement,
+      headerProgressText: document.getElementById('header-progress-text'),
+      btnResetDemo: document.getElementById('btn-reset-demo'),
+      btnThemeToggle: document.getElementById('btn-theme-toggle'),
+      btnSoundToggle: document.getElementById('btn-sound-toggle'),
+      soundStatusDot: document.getElementById('sound-status-dot'),
+      soundStatusLabel: document.getElementById('sound-status-label'),
+      modeCountdown: document.getElementById('mode-countdown'),
+      modeStopwatch: document.getElementById('mode-stopwatch'),
+      activeTaskTitle: document.getElementById('active-task-title'),
+      activeTaskSlot: document.getElementById('active-task-slot'),
+      timerGlow: document.getElementById('timer-glow'),
+      progressRing: document.getElementById('progress-ring'),
+      timerDisplay: document.getElementById('timer-display'),
+      timerSubstatus: document.getElementById('timer-substatus'),
+      inputHours: document.getElementById('input-hours'),
+      inputMinutes: document.getElementById('input-minutes'),
+      inputSeconds: document.getElementById('input-seconds'),
+      btnApplyCustomTime: document.getElementById('btn-apply-custom-time'),
+      btnStartPause: document.getElementById('btn-start-pause'),
+      iconPlay: document.getElementById('icon-play'),
+      iconPause: document.getElementById('icon-pause'),
+      labelStartPause: document.getElementById('label-start-pause'),
+      btnResetTimer: document.getElementById('btn-reset-timer'),
+      btnCompleteStep: document.getElementById('btn-complete-step'),
+      formHeading: document.getElementById('form-heading'),
+      btnCancelEdit: document.getElementById('btn-cancel-edit'),
+      taskForm: document.getElementById('task-form'),
+      taskTitle: document.getElementById('task-title'),
+      taskStartTime: document.getElementById('task-start-time'),
+      taskEndTime: document.getElementById('task-end-time'),
+      taskDurationMin: document.getElementById('task-duration-min'),
+      taskDurationSec: document.getElementById('task-duration-sec'),
+      previewTimeRange: document.getElementById('preview-time-range'),
+      btnSubmitTask: document.getElementById('btn-submit-task'),
+      submitTaskLabel: document.getElementById('submit-task-label'),
+      taskCountBadge: document.getElementById('task-count-badge'),
+      taskList: document.getElementById('task-list'),
+      toastContainer: document.getElementById('toast-container')
+    };
+
+    function showToast(message, type = 'info') {
+      const palette = {
+        info: 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900',
+        success: 'bg-emerald-600 text-white',
+        warning: 'bg-amber-600 text-white'
+      };
+      const toast = document.createElement('div');
+      toast.className = `${palette[type] || palette.info} px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-medium pointer-events-auto transition-all duration-300 opacity-0 translate-y-2`;
+      toast.textContent = message;
+      els.toastContainer.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.remove('opacity-0', 'translate-y-2'));
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function playCompletionChime() {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.14 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.55);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.58);
+        });
+      } catch (err) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          tasks: state.tasks,
+          activeTaskId: state.activeTaskId,
+          mode: state.mode,
+          targetSeconds: state.targetSeconds,
+          remainingSeconds: state.remainingSeconds,
+          elapsedSeconds: state.elapsedSeconds,
+          soundEnabled: state.soundEnabled,
+          darkMode: state.darkMode
+        }));
+      } catch (err) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.tasks) && parsed.tasks.length > 0) state.tasks = parsed.tasks;
+        if (parsed.activeTaskId) state.activeTaskId = parsed.activeTaskId;
+        if (parsed.mode === 'countdown' || parsed.mode === 'stopwatch') state.mode = parsed.mode;
+        if (typeof parsed.targetSeconds === 'number' && parsed.targetSeconds >= 0) state.targetSeconds = parsed.targetSeconds;
+        if (typeof parsed.remainingSeconds === 'number' && parsed.remainingSeconds >= 0) state.remainingSeconds = parsed.remainingSeconds;
+        if (typeof parsed.elapsedSeconds === 'number' && parsed.elapsedSeconds >= 0) state.elapsedSeconds = parsed.elapsedSeconds;
+        if (typeof parsed.soundEnabled === 'boolean') state.soundEnabled = parsed.soundEnabled;
+        if (typeof parsed.darkMode === 'boolean') state.darkMode = parsed.darkMode;
+      } catch (err) {}
+    }
+
+    function formatClock(totalSec) {
+      const safe = Math.max(0, Math.floor(totalSec));
+      const hrs = Math.floor(safe / 3600);
+      const mins = Math.floor((safe % 3600) / 60);
+      const secs = safe % 60;
+      const mm = String(mins).padStart(2, '0');
+      const ss = String(secs).padStart(2, '0');
+      return hrs > 0 ? `${String(hrs).padStart(2, '0')}:${mm}:${ss}` : `${mm}:${ss}`;
+    }
+
+    function formatDurationTurkish(totalSec) {
+      const safe = Math.max(0, Math.floor(totalSec));
+      const hrs = Math.floor(safe / 3600);
+      const mins = Math.floor((safe % 3600) / 60);
+      const secs = safe % 60;
+      const parts = [];
+      if (hrs > 0) parts.push(`${hrs} sa`);
+      if (mins > 0) parts.push(`${mins} dk`);
+      if (secs > 0 || parts.length === 0) parts.push(`${secs} sn`);
+      return parts.join(' ');
+    }
+
+    function computeSecondsBetweenTimes(startTimeStr, endTimeStr) {
+      const sMatch = /^(\d{2}):(\d{2})$/.exec(startTimeStr || '09:00');
+      const eMatch = /^(\d{2}):(\d{2})$/.exec(endTimeStr || '09:45');
+      const sMin = sMatch ? parseInt(sMatch[1], 10) * 60 + parseInt(sMatch[2], 10) : 540;
+      const eMin = eMatch ? parseInt(eMatch[1], 10) * 60 + parseInt(eMatch[2], 10) : 585;
+      let diffMin = eMin - sMin;
+      if (diffMin <= 0) diffMin += 24 * 60;
+      return diffMin * 60;
+    }
+
+    function computeEndTimeFromDuration(startTimeStr, durationSec) {
+      const match = /^(\d{2}):(\d{2})$/.exec(startTimeStr || '09:00');
+      const baseHour = match ? parseInt(match[1], 10) : 9;
+      const baseMin = match ? parseInt(match[2], 10) : 0;
+      const endTotalMin = (baseHour * 60 + baseMin + Math.ceil(Math.max(0, durationSec) / 60)) % (24 * 60);
+      return `${String(Math.floor(endTotalMin / 60)).padStart(2, '0')}:${String(endTotalMin % 60).padStart(2, '0')}`;
+    }
+
+    function formatTaskTimeRange(task) {
+      const startFmt = task.startTime || '09:00';
+      const endFmt = task.endTime || computeEndTimeFromDuration(startFmt, task.durationSec);
+      return `${startFmt} - ${endFmt}`;
+    }
+
+    function syncTimeInputsFromSeconds(totalSec) {
+      const safe = Math.max(0, Math.floor(totalSec));
+      els.inputHours.value = Math.min(23, Math.floor(safe / 3600));
+      els.inputMinutes.value = Math.min(59, Math.floor((safe % 3600) / 60));
+      els.inputSeconds.value = Math.min(59, safe % 60);
+    }
+
+    function readSecondsFromInputs() {
+      const hrs = Math.max(0, Math.min(23, parseInt(els.inputHours.value, 10) || 0));
+      const mins = Math.max(0, Math.min(59, parseInt(els.inputMinutes.value, 10) || 0));
+      const secs = Math.max(0, Math.min(59, parseInt(els.inputSeconds.value, 10) || 0));
+      return hrs * 3600 + mins * 60 + secs;
+    }
+
+    function getActiveTask() {
+      return state.tasks.find(t => t.id === state.activeTaskId) || state.tasks[0] || null;
+    }
+
+    function selectTask(taskId, loadDuration = true) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      pauseTimer();
+      state.activeTaskId = task.id;
+      if (loadDuration) {
+        state.targetSeconds = task.durationSec;
+        state.remainingSeconds = task.durationSec;
+        state.elapsedSeconds
